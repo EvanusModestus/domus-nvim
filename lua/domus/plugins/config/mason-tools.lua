@@ -33,9 +33,11 @@ function M.setup()
         "yamllint",
     }
 
-    -- Go tools are built via the Go toolchain; only enqueue them when `go` is on PATH, else
-    -- mason-tool-installer retries the failing build on every startup (run_on_start = true).
-    if vim.fn.executable("go") == 1 then
+    -- Go tools are built via the Go toolchain; only enqueue them when a NATIVE go is usable, else
+    -- mason-tool-installer retries the failing build on every startup (run_on_start = true). has_go()
+    -- rejects a Windows go.exe leaked onto the WSL PATH -- the exact cause of the goimports/gofumpt
+    -- "failed to install" on WSL.
+    if util.has_go() then
         vim.list_extend(ensure, {
             "goimports",     -- Go import management (conform)
             "gofumpt",       -- Go stricter gofmt (conform)
