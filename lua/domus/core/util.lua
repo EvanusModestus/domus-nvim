@@ -22,4 +22,15 @@ function M.mason_bin(name)
     return vim.fn.stdpath("data") .. "/mason/bin/" .. name .. ext
 end
 
+-- True only when a NATIVE go toolchain is usable for building Mason tools (gopls/goimports/gofumpt).
+-- vim.fn.executable("go") is NOT enough: on WSL the Windows PATH leaks a go.exe under /mnt/<drive>/...,
+-- which reports executable=1 but cannot build Linux Mason tools -- so gate on the RESOLVED path, not
+-- mere presence. Returns false for: no go, a Windows interop binary (/mnt/...), or a .exe.
+function M.has_go()
+    local go = vim.fn.exepath("go")
+    if go == "" then return false end
+    if go:match("^/mnt/") or go:lower():match("%.exe$") then return false end
+    return true
+end
+
 return M

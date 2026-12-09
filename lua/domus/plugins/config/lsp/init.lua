@@ -314,7 +314,7 @@ function M.setup()
 		-- does not retry a failing build every startup (the per-server config below still applies if
 		-- gopls is installed by hand later). Same gate as the Go DAP/format/lint tools.
 		local lsp_ensure = servers
-		if vim.fn.executable("go") ~= 1 then
+		if not require("domus.core.util").has_go() then
 			lsp_ensure = vim.tbl_filter(function(s) return s ~= "gopls" end, servers)
 		end
 		mlsp.setup({
